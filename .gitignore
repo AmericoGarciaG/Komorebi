@@ -1,0 +1,15 @@
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDEs
+.vscode/
+.idea/
+
+# Testing (Archivos marcados como irrelevantes para producción por el Director)
+test-runner.html
+/src/tests/
+phase*.test.js
+
+# Local Data
+komorebi_db

@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Komorebi: A personal, sovereign library for your anime, donghua, and aeni.">
+    <meta name="author" content="Kybern Agent">
+    <title>Komorebi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'slate-50': '#f8fafc',
+                        'slate-100': '#f1f5f9',
+                        'slate-800': '#1e293b',
+                        'rose-500': '#f43f5e',
+                        'emerald-400': '#34d399',
+                        'teal-600': '#0d9488',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Roboto:wght@400;500&display=swap');
+
+        body {
+            background-color: theme('colors.slate-50');
+            color: theme('colors.slate-800');
+            font-family: 'Roboto', sans-serif;
+        }
+
+        .font-serif {
+            font-family: 'Playfair Display', serif;
+        }
+
+        .glassmorphism {
+            background: rgba(248, 250, 252, 0.5);
+            /* slate-50 based */
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(248, 250, 252, 0.7);
+        }
+
+        .slider-custom {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 10px;
+            background: #cbd5e1;
+            /* Slate-300: Riel visible */
+            border-radius: 5px;
+            outline: none;
+        }
+
+        .slider-custom::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 10px;
+            cursor: pointer;
+            background: #cbd5e1;
+            border-radius: 5px;
+        }
+
+        .slider-custom::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: #1e293b;
+            /* Slate-800 */
+            cursor: pointer;
+            margin-top: -5px;
+            /* Centrar respecto al track */
+        }
+
+        .slider-custom::-moz-range-track {
+            width: 100%;
+            height: 10px;
+            cursor: pointer;
+            background: #cbd5e1;
+            border-radius: 5px;
+        }
+
+        .slider-custom::-moz-range-thumb {
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: #1e293b;
+            cursor: pointer;
+            border: none;
+        }
+
+        .transition-std {
+            transition: all 0.3s ease-in-out;
+        }
+
+        .progress-gradient {
+            background-image: linear-gradient(to right, theme('colors.emerald-400'), theme('colors.teal-600'));
+        }
+    </style>
+</head>
+
+<body class="min-h-screen bg-slate-50">
+
+    <header class="py-6 px-4 md:px-8">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="font-serif text-4xl font-bold text-slate-800">Komorebi</h1>
+            <div class="flex items-center space-x-4">
+                <input type="search" id="search-bar" placeholder="Filter by title..."
+                    class="w-full max-w-md px-4 py-2 rounded-full shadow-md focus:outline-none focus:ring-2 focus:ring-slate-800 glassmorphism placeholder-slate-500">
+                <button id="new-anime-btn"
+                    class="bg-slate-800 text-white py-2 px-4 rounded-full hover:bg-opacity-80 whitespace-nowrap transition-std">Nuevo
+                    Anime</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Advanced Filters -->
+    <section class="container mx-auto px-4 md:px-8 mb-6">
+        <div class="text-right mb-2">
+            <button id="toggle-filters-btn" class="text-sm text-slate-600 hover:text-slate-800 transition-std">Filtros
+                Avanzados &#9662;</button>
+        </div>
+        <div id="advanced-filters-panel" class="hidden bg-white p-6 rounded-2xl shadow-md">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Origin & Type Filters -->
+                <div>
+                    <h4 class="font-semibold mb-3 text-slate-800">Origen y Tipo</h4>
+                    <div id="tag-filters" class="space-y-2">
+                        <div class="font-medium text-sm">Origen:</div>
+                        <label class="flex items-center"><input type="checkbox" value="Anime"
+                                class="filter-origin mr-2">Anime (Japón)</label>
+                        <label class="flex items-center"><input type="checkbox" value="Donghua"
+                                class="filter-origin mr-2">Donghua (China)</label>
+                        <label class="flex items-center"><input type="checkbox" value="Aeni"
+                                class="filter-origin mr-2">Aeni (Corea)</label>
+                        <div class="font-medium text-sm mt-4">Tipo:</div>
+                        <label class="flex items-center"><input type="checkbox" value="Serie"
+                                class="filter-type mr-2">Serie</label>
+                        <label class="flex items-center"><input type="checkbox" value="Pelicula"
+                                class="filter-type mr-2">Película</label>
+                    </div>
+                </div>
+                <!-- Artistic Filters -->
+                <div class="md:col-span-2">
+                    <h4 class="font-semibold mb-3 text-slate-800">Perfil Artístico Mínimo</h4>
+                    <div id="artistic-filters" class="space-y-4">
+                        <label>Mínimo Paleta de Colores > <span id="filter-paleta-value"
+                                class="font-bold text-slate-800">0</span></label>
+                        <input type="range" id="filter-paleta" min="0" max="100" value="0"
+                            class="slider-custom bg-slate-100">
+                        <label>Mínimo Desarrollo de Personajes > <span id="filter-personajes-value"
+                                class="font-bold text-slate-800">0</span></label>
+                        <input type="range" id="filter-personajes" min="0" max="100" value="0"
+                            class="slider-custom bg-slate-100">
+                        <label>Mínimo Desarrollo de Historia > <span id="filter-historia-value"
+                                class="font-bold text-slate-800">0</span></label>
+                        <input type="range" id="filter-historia" min="0" max="100" value="0"
+                            class="slider-custom bg-slate-100">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <main class="container mx-auto p-4 md:p-8 pt-0">
+        <div id="anime-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8"></div>
+        <div id="empty-state" class="hidden text-center py-16 flex flex-col items-center">
+            <svg class="w-24 h-24 text-slate-400 opacity-50 mb-4" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="16" y1="13" x2="8" y2="13"></line>
+                <line x1="16" y1="17" x2="8" y2="17"></line>
+                <polyline points="10 9 9 9 8 9"></polyline>
+            </svg>
+            <h2 class="text-2xl font-semibold text-slate-600">El archivo está en blanco...</h2>
+            <p class="text-slate-500 mt-2 max-w-md">Cada gran historia espera su primer capítulo. Añade un anime para
+                empezar a tejer tu propia colección.</p>
+        </div>
+    </main>
+
+    <!-- Edit/Create Modal -->
+    <div id="edit-modal"
+        class="hidden fixed inset-0 bg-slate-800 bg-opacity-60 flex justify-center items-center p-4 transition-std">
+        <div class="bg-slate-50 rounded-2xl shadow-2xl w-full max-w-4xl max-h-full overflow-y-auto">
+            <form id="edit-form" class="p-8">
+                <input type="hidden" id="edit-id">
+                <h2 id="modal-title"
+                    class="text-3xl font-bold font-serif text-slate-800 border-b-2 border-slate-800/20 pb-3 mb-6">Edit
+                    Anime</h2>
+                <div id="validation-alert"
+                    class="hidden p-3 mb-4 bg-rose-100 border-l-4 border-rose-500 text-rose-800 rounded-lg transition-std">
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
+                    <!-- Column 1 -->
+                    <div class="space-y-6">
+                        <h3 class="text-lg font-semibold text-slate-800 border-b border-slate-800/20 pb-1">Información
+                            Base</h3>
+                        <input type="text" id="edit-occidental" placeholder="Título Occidental"
+                            class="p-2 border rounded w-full bg-white/80">
+                        <input type="text" id="edit-original_fonetico" placeholder="Título Original Fonético"
+                            class="p-2 border rounded w-full bg-white/80">
+                        <div class="grid grid-cols-2 gap-4">
+                            <select id="edit-tipo" class="p-2 border rounded w-full bg-white/80">
+                                <option>Serie</option>
+                                <option>Pelicula</option>
+                                <option>Especial</option>
+                            </select>
+                            <select id="edit-estado" class="p-2 border rounded w-full bg-white/80">
+                                <option>Emision</option>
+                                <option>Finalizado</option>
+                            </select>
+                            <div>
+                                <label for="edit-temporadas"
+                                    class="text-xs font-bold text-slate-500 uppercase">Temporadas</label>
+                                <input type="number" id="edit-temporadas" placeholder="Temporadas"
+                                    class="p-2 border rounded w-full bg-white/80">
+                            </div>
+                            <div>
+                                <label for="edit-capitulos_totales"
+                                    class="text-xs font-bold text-slate-500 uppercase">Capítulos</label>
+                                <input type="number" id="edit-capitulos_totales" placeholder="Capítulos"
+                                    class="p-2 border rounded w-full bg-white/80">
+                            </div>
+                        </div>
+                        <h3 class="text-lg font-semibold text-slate-800 border-b border-slate-800/20 pb-1 pt-4">
+                            Evaluación Artística</h3>
+                        <div class="space-y-4">
+                            <label>Paleta de Colores: <span id="paleta-value"
+                                    class="font-bold text-slate-800">50</span></label>
+                            <input type="range" id="edit-paleta" min="0" max="100" class="slider-custom">
+                            <label>Desarrollo de Personajes: <span id="personajes-value"
+                                    class="font-bold text-slate-800">50</span></label>
+                            <input type="range" id="edit-personajes" min="0" max="100" class="slider-custom">
+                            <label>Desarrollo de Historia: <span id="historia-value"
+                                    class="font-bold text-slate-800">50</span></label>
+                            <input type="range" id="edit-historia" min="0" max="100" class="slider-custom">
+                        </div>
+                    </div>
+                    <!-- Column 2 -->
+                    <div class="space-y-6">
+                        <h3 class="text-lg font-semibold text-slate-800 border-b border-slate-800/20 pb-1">Análisis de
+                            Categorías</h3>
+                        <div id="categories-container" class="space-y-2"></div>
+                        <button type="button" id="add-category-btn"
+                            class="text-sm bg-slate-600 text-white py-1 px-3 rounded hover:bg-opacity-80 transition-std">Añadir
+                            Categoría</button>
+                        <div id="category-sum" class="text-sm font-bold mt-2">Suma de Porcentajes: 0%</div>
+
+                        <h3 class="text-lg font-semibold text-slate-800 border-b border-slate-800/20 pb-1 pt-4">Sección
+                            Narrativa</h3>
+                        <button type="button" id="ia-simulation-btn"
+                            class="w-full bg-slate-500 text-white py-2 px-3 rounded hover:bg-slate-600 transition-std mb-2">Simular
+                            Deep Search IA</button>
+                        <textarea id="edit-sinopsis" placeholder="Sinopsis generada por IA..."
+                            class="w-full p-2 border rounded bg-slate-100" rows="3"></textarea>
+                        <textarea id="edit-elementos-comunes" placeholder="Elementos Comunes (generado por IA)..."
+                            class="w-full p-2 border rounded bg-slate-100" rows="2"></textarea>
+
+                        <div class="border-l-4 border-slate-800 pl-4 py-2 bg-white/60 rounded-r-lg mt-2">
+                            <label for="edit-diferenciadores"
+                                class="block text-sm font-medium text-slate-800 mb-1">Elemento Diferenciador (La
+                                Cita)</label>
+                            <textarea id="edit-diferenciadores"
+                                placeholder="¿Qué lo hace único? (curado por usuario)..."
+                                class="w-full p-2 border-0 bg-transparent focus:ring-0" rows="2"></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex justify-end space-x-4 pt-6 mt-6 border-t-2 border-slate-800/20">
+                    <button type="button" id="cancel-btn"
+                        class="bg-gray-300 hover:bg-gray-400 text-gray-800 py-2 px-4 rounded transition-std">Cancelar</button>
+                    <button type="submit" id="save-btn"
+                        class="bg-slate-800 hover:bg-opacity-80 text-white py-2 px-4 rounded transition-std">Guardar
+                        Cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <footer class="bg-slate-50 py-8 mt-12 border-t border-slate-200">
+        <div class="container mx-auto px-8">
+            <h3 class="text-xl font-semibold text-center text-slate-800 mb-6">Panel de Gestión Soberana</h3>
+            <div class="flex flex-col md:flex-row justify-center items-center gap-4">
+                <button id="export-btn"
+                    class="bg-slate-800 text-white py-2 px-6 rounded-full hover:bg-opacity-80 transition-std">Exportar
+                    Biblioteca</button>
+                <button id="import-btn"
+                    class="bg-slate-600 text-white py-2 px-6 rounded-full hover:bg-opacity-80 transition-std">Importar
+                    Biblioteca</button>
+                <input type="file" id="import-file" class="hidden" accept=".json">
+                <button id="reset-btn"
+                    class="bg-rose-500 text-white py-2 px-6 rounded-full hover:bg-opacity-80 transition-std">Reiniciar
+                    Sistema</button>
+            </div>
+            <p class="text-center text-xs text-slate-500 mt-6">
+                Kybern Agent Framework | MVP v1.0
+            </p>
+        </div>
+    </footer>
+    <script type="module" src="app.js"></script>
+</body>
